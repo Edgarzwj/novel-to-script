@@ -1,0 +1,114 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+title: NovelToScriptSchema
+description: "AI小说转剧本工具的输出格式规范"
+type: object
+required:
+  - title
+  - author
+  - genre
+  - total_scenes
+  - characters
+  - scenes
+properties:
+  title:
+    type: string
+    description: "剧本标题"
+  author:
+    type: string
+    description: "原小说作者"
+  genre:
+    type: string
+    description: "类型标签"
+  total_scenes:
+    type: integer
+    minimum: 1
+    description: "场景总数"
+  characters:
+    type: array
+    description: "全剧角色列表"
+    items:
+      type: object
+      required:
+        - name
+        - description
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        age:
+          type: string
+        traits:
+          type: array
+          items:
+            type: string
+  scenes:
+    type: array
+    description: "场景列表"
+    items:
+      type: object
+      required:
+        - scene_id
+        - setting
+        - characters_present
+        - beats
+      properties:
+        scene_id:
+          type: string
+          pattern: "^S\\d{2}E\\d{2}$"
+          description: "场景编号，如 S01E01"
+        setting:
+          type: object
+          required:
+            - time
+            - location
+          properties:
+            time:
+              type: string
+            location:
+              type: string
+            atmosphere:
+              type: string
+        characters_present:
+          type: array
+          items:
+            type: string
+          description: "本场出场角色"
+        plot_summary:
+          type: string
+          description: "本场情节摘要"
+        beats:
+          type: array
+          description: "节拍列表"
+          items:
+            type: object
+            required:
+              - beat_id
+              - type
+              - content
+            properties:
+              beat_id:
+                type: string
+              type:
+                type: string
+                enum:
+                  - DIALOGUE
+                  - ACTION
+                  - THOUGHT
+                  - TRANSITION
+                  - SOUND
+              character:
+                type:
+                  - string
+                  - "null"
+              content:
+                type: string
+              emotion:
+                type: string
+              camera:
+                type: string
+              note:
+                type: string
+        transition_to:
+          type: string
+          description: "转场提示"
