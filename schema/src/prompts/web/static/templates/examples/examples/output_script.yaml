@@ -1,0 +1,204 @@
+title: "雨夜访客"
+author: "示例作者"
+genre: "现代悬疑"
+total_scenes: 4
+characters:
+  - name: "林默"
+    description: "主角，父亲三个月前去世，对真相充满疑虑"
+    age: "28岁左右"
+    traits: ["谨慎", "内敛", "执着"]
+  - name: "苏瑾"
+    description: "林默父亲的学生，神秘来访者，知晓内情"
+    age: "30岁左右"
+    traits: ["神秘", "冷静", "疲惫"]
+scenes:
+  - scene_id: "S01E01"
+    setting:
+      time: "雨夜"
+      location: "林默公寓客厅"
+      atmosphere: "压抑、潮湿、不安"
+    characters_present: ["林默", "苏瑾"]
+    plot_summary: "苏瑾雨夜来访，告知林默其父之死另有隐情，并展示诡异照片"
+    beats:
+      - beat_id: "B01"
+        type: ACTION
+        character: null
+        content: "雨下了一整夜。林默站在窗前，看着玻璃上蜿蜒的水痕。"
+        emotion: null
+        camera: "特写：玻璃上的水痕"
+        note: "环境描写，营造压抑氛围"
+      - beat_id: "B02"
+        type: THOUGHT
+        character: "林默"
+        content: "三天前，他收到那封信，信纸上只有一行字：你父亲的死，不是意外。"
+        emotion: "焦虑"
+        camera: "特写：林默的眼神"
+        note: "可转化为画外音或闪回镜头"
+      - beat_id: "B03"
+        type: ACTION
+        character: null
+        content: "门铃响了。他深吸一口气，走向玄关。透过猫眼，外面站着一个穿黑色雨衣的女人，帽檐压得很低，看不清面容。"
+        emotion: null
+        camera: "主观镜头：猫眼视角"
+        note: "制造悬念，隐藏来访者身份"
+      - beat_id: "B04"
+        type: DIALOGUE
+        character: "林默"
+        content: "谁？"
+        emotion: "警惕"
+        camera: "中景"
+        note: null
+      - beat_id: "B05"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "我是你父亲的学生，我叫苏瑾。有些事，我必须当面告诉你。"
+        emotion: "疲惫但坚定"
+        camera: "近景"
+        note: null
+    transition_to: "切至：林默开门，苏瑾进入客厅"
+  - scene_id: "S01E02"
+    setting:
+      time: "雨夜（续）"
+      location: "林默公寓客厅"
+      atmosphere: "紧张、神秘"
+    characters_present: ["林默", "苏瑾"]
+    plot_summary: "苏瑾揭示父亲发现秘密，展示不可能存在的照片，林默震惊"
+    beats:
+      - beat_id: "B01"
+        type: ACTION
+        character: null
+        content: "雨水随着冷风灌进来，苏瑾踏入客厅，雨衣上的水珠滴落在地板上。"
+        emotion: null
+        camera: "跟拍"
+        note: null
+      - beat_id: "B02"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "你父亲发现了一些不该发现的东西，有人在掩盖真相，而他们已经盯上你了。"
+        emotion: "锐利"
+        camera: "特写：苏瑾的眼神"
+        note: null
+      - beat_id: "B03"
+        type: THOUGHT
+        character: "林默"
+        content: "他想起父亲临终前紧握着他的手，嘴唇翕动，似乎想说什么，却最终没能发出声音。"
+        emotion: "悲痛"
+        camera: "闪回：医院病床"
+        note: "建议插入回忆镜头"
+      - beat_id: "B04"
+        type: DIALOGUE
+        character: "林默"
+        content: "什么东西？"
+        emotion: "强装平静"
+        camera: "中景"
+        note: null
+      - beat_id: "B05"
+        type: ACTION
+        character: null
+        content: "苏瑾从雨衣内袋取出一张照片，推到茶几上。照片里，父亲站在一座废弃工厂前，身后有一个模糊的人影。"
+        emotion: null
+        camera: "特写：照片"
+        note: "关键道具，需清晰展示"
+      - beat_id: "B06"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "这是三天前拍的，而你父亲已经去世三个月了。"
+        emotion: "冷静"
+        camera: "特写：苏瑾的嘴"
+        note: "台词为全剧核心悬念"
+    transition_to: "切至：林默后背发凉的反应镜头"
+  - scene_id: "S01E03"
+    setting:
+      time: "雨夜（续）"
+      location: "林默公寓客厅窗边"
+      atmosphere: "震惊、恐惧"
+    characters_present: ["林默", "苏瑾"]
+    plot_summary: "林默得知自己是唯一可开启秘密之门的人"
+    beats:
+      - beat_id: "B01"
+        type: ACTION
+        character: null
+        content: "窗外的雷声滚过，照亮了苏瑾半边脸，她的表情隐藏在阴影里，看不出是担忧还是别的什么。"
+        emotion: null
+        camera: "侧光：苏瑾的半脸"
+        note: "光影对比，暗示人物双面性"
+      - beat_id: "B02"
+        type: DIALOGUE
+        character: "林默"
+        content: "为什么找我？"
+        emotion: "困惑"
+        camera: "近景"
+        note: null
+      - beat_id: "B03"
+        type: ACTION
+        character: "苏瑾"
+        content: "苏瑾站起身，走向窗边。"
+        emotion: null
+        camera: "中景"
+        note: null
+      - beat_id: "B04"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "因为你父亲留下了一个地址，只有你能打开那里的门。"
+        emotion: "神秘"
+        camera: "背影"
+        note: null
+    transition_to: "淡入黑场，转场至凌晨"
+  - scene_id: "S02E01"
+    setting:
+      time: "凌晨两点"
+      location: "城郊旧仓库地下二层"
+      atmosphere: "阴森、神秘、危险"
+    characters_present: ["林默", "苏瑾"]
+    plot_summary: "二人抵达旧仓库，苏瑾用铜钥匙打开绿色铁门，真相即将揭晓"
+    beats:
+      - beat_id: "B01"
+        type: ACTION
+        character: null
+        content: "旧仓库的铁门锈得发红，门上的锁已经坏了。苏瑾用手电筒照了照里面，光束扫过堆积的纸箱和废弃机床。"
+        emotion: null
+        camera: "手持镜头：手电筒光束"
+        note: "纪实感，增强紧张氛围"
+      - beat_id: "B02"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "就在地下二层，跟紧我。"
+        emotion: "低声"
+        camera: "近景"
+        note: null
+      - beat_id: "B03"
+        type: ACTION
+        character: null
+        content: "林默跟在后面，脚下的金属楼梯发出刺耳的吱嘎声。空气里弥漫着霉味和机油味。"
+        emotion: null
+        camera: "跟拍：脚步声"
+        note: "音效设计重点：金属吱嘎声"
+      - beat_id: "B04"
+        type: THOUGHT
+        character: "林默"
+        content: "他不禁怀疑，这个女人到底知道多少，又有多少是谎言。"
+        emotion: "怀疑"
+        camera: "特写：林默紧锁的眉头"
+        note: "内心独白"
+      - beat_id: "B05"
+        type: ACTION
+        character: null
+        content: "地下二层的尽头有一扇绿色的铁门。苏瑾从口袋里掏出一把铜钥匙，钥匙上刻着奇怪的符号。"
+        emotion: null
+        camera: "特写：铜钥匙"
+        note: "关键道具"
+      - beat_id: "B06"
+        type: DIALOGUE
+        character: "苏瑾"
+        content: "你父亲说这扇门后面，藏着一切的答案。"
+        emotion: "庄重"
+        camera: "仰拍：铁门"
+        note: null
+      - beat_id: "B07"
+        type: SOUND
+        character: null
+        content: "咔哒一声，门开了。"
+        emotion: null
+        camera: null
+        note: "音效：锁芯转动声，门轴摩擦声"
+    transition_to: "黑场，悬念保留"
