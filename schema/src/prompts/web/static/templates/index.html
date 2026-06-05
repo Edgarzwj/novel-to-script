@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 小说转剧本工具</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 AI 小说转剧本工具</h1>
+            <p>粘贴小说文本，自动生成结构化影视剧本（YAML 格式）</p>
+        </header>
+
+        <div class="main-grid">
+            <div class="panel">
+                <h2>📥 输入小说</h2>
+                <textarea id="novelInput" placeholder="在此粘贴小说文本（支持多章节，建议 3000 字以上效果最佳）..."></textarea>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="convert()">
+                        <span id="btnSpinner"></span>生成剧本
+                    </button>
+                    <button class="btn-secondary" onclick="loadExample()">加载示例</button>
+                    <button class="btn-secondary" onclick="clearAll()">清空</button>
+                </div>
+                <div id="statusBar" class="status-bar"></div>
+            </div>
+
+            <div class="panel">
+                <h2>📤 输出剧本</h2>
+                <div class="meta-info" id="metaInfo" style="display:none;">
+                    <div class="meta-card">
+                        <div class="number" id="metaChars">0</div>
+                        <div class="label">总字数</div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="number" id="metaChunks">0</div>
+                        <div class="label">处理块数</div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="number" id="metaChapters">0</div>
+                        <div class="label">章节数</div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="number" id="metaScenes">0</div>
+                        <div class="label">生成场景</div>
+                    </div>
+                </div>
+                <pre id="outputArea">等待生成...</pre>
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="copyYaml()">复制 YAML</button>
+                    <button class="btn-secondary" onclick="downloadYaml()">下载文件</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScript = null;
+        let currentYaml = '';
+
+        function showStatus(msg, type) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.className = 'status-bar ' + type;
+        }
+
+        function setLoading(loading) {
+            const spinner = document.getElementById('btnSpinner');
+            const btn = spinner.parentElement;
+            if (loading) {
+                spinner.className = 'loading';
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            } else {
+                spinner.className = '';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        async function convert() {
+            const text = document.getElementById('novelInput').value.trim();
+            if (!text) {
+                showStatus('请输入小说文本', 'error');
+                return;
+            }
+            if (text.length < 100) {
+                showStatus('文本太短，至少 100 字', 'error');
+                return;
+            }
+
+            setLoading(true);
+            showStatus('正在解析小说结构并调用 AI 生成剧本，请稍候...', 'info');
+            document.getElementById('outputArea').textContent = '处理中...';
+
+            try {
+                const res = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({novel: text})
+                });
+
+                const data = await res.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || '生成失败');
+                }
+
+                currentScript = data.script;
+                currentYaml = data.yaml;
+
+                // 更新元数据
+                document.getElementById('metaInfo').style.display = 'grid';
+                document.getElementById('metaChars').textContent = data.meta.total_chars.toLocaleString();
+                document.getElementById('metaChunks').textContent = data.meta.total_chunks;
+                document.getElementById('metaChapters').textContent = data.meta.chapters;
+                document.getElementById('metaScenes').textContent = data.meta.scenes;
+
+                // 显示输出
+                document.getElementById('outputArea').textContent = data.yaml;
+
+                const validMsg = data.valid ? '✅ Schema 校验通过' : `⚠️ 校验警告: ${data.errors.join('; ')}`;
+                showStatus(`生成成功！${validMsg}`, data.valid ? 'success' : 'info');
+
+            } catch (e) {
+                showStatus('错误: ' + e.message, 'error');
+                document.getElementById('outputArea').textContent = '生成失败，请查看错误信息';
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function loadExample() {
+            const example = `第一章 雨夜访客
+
+雨下了一整夜。
+
+林默站在窗前，看着玻璃上蜿蜒的水痕。三天前，他收到那封信，信纸上只有一行字："你父亲的死，不是意外。"
+
+门铃响了。
+
+他深吸一口气，走向玄关。透过猫眼，外面站着一个穿黑色雨衣的女人，帽檐压得很低，看不清面容。
+
+"谁？"林默问。
+
+"我是你父亲的学生，"女人的声音沙哑，带着疲惫，"我叫苏瑾。有些事，我必须当面告诉你。"
+
+林默犹豫了三秒，打开了门。雨水随着冷风灌进来，苏瑾踏入客厅，雨衣上的水珠滴落在地板上。
+
+"你父亲发现了一些不该发现的东西，"苏瑾摘下帽子，露出一张苍白的脸，眼神却异常锐利，"有人在掩盖真相，而他们已经盯上你了。"
+
+林默的心跳加速。他想起父亲临终前紧握着他的手，嘴唇翕动，似乎想说什么，却最终没能发出声音。
+
+"什么东西？"他尽量让自己的声音保持平静。
+
+苏瑾从雨衣内袋取出一张照片，推到茶几上。照片里，父亲站在一座废弃工厂前，身后有一个模糊的人影，那人影手里似乎拿着什么。
+
+"这是三天前拍的，"苏瑾说，"而你父亲已经去世三个月了。"
+
+林默盯着照片，后背一阵发凉。窗外的雷声滚过，照亮了苏瑾半边脸，她的表情隐藏在阴影里，看不出是担忧还是别的什么。
+
+"为什么找我？"他问。
+
+"因为你父亲留下了一个地址，"苏瑾站起身，走向窗边，"只有你能打开那里的门。"
+
+第二章 旧仓库
+
+凌晨两点，他们驱车来到城郊。
+
+旧仓库的铁门锈得发红，门上的锁已经坏了。苏瑾用手电筒照了照里面，光束扫过堆积的纸箱和废弃机床。
+
+"就在地下二层，"她低声说，"跟紧我。"
+
+林默跟在后面，脚下的金属楼梯发出刺耳的吱嘎声。空气里弥漫着霉味和机油味。他不禁怀疑，这个女人到底知道多少，又有多少是谎言。
+
+地下二层的尽头有一扇绿色的铁门。苏瑾从口袋里掏出一把铜钥匙，钥匙上刻着奇怪的符号。
+
+"你父亲说这扇门后面，藏着一切的答案。"
+
+她把钥匙插入锁孔，转动。咔哒一声，门开了。`;
+            document.getElementById('novelInput').value = example;
+            showStatus('已加载示例小说（2章，含对话/心理/环境描写），点击"生成剧本"查看效果', 'info');
+        }
+
+        function clearAll() {
+            document.getElementById('novelInput').value = '';
+            document.getElementById('outputArea').textContent = '等待生成...';
+            document.getElementById('metaInfo').style.display = 'none';
+            document.getElementById('statusBar').className = 'status-bar';
+            currentScript = null;
+            currentYaml = '';
+        }
+
+        function copyYaml() {
+            if (!currentYaml) {
+                showStatus('没有可复制的 YAML 内容', 'error');
+                return;
+            }
+            navigator.clipboard.writeText(currentYaml).then(() => {
+                showStatus('已复制到剪贴板', 'success');
+            });
+        }
+
+        async function downloadYaml() {
+            if (!currentScript) {
+                showStatus('没有可下载的内容', 'error');
+                return;
+            }
+            const res = await fetch('/api/download', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({script: currentScript})
+            });
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentScript.title || 'script'}.yaml`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showStatus('下载已开始', 'success');
+        }
+    </script>
+</body>
+</html>
