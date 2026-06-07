@@ -60,5 +60,7 @@ novel-to-script/
 │   └── output_script.yaml
 ├── requirements.txt
 └── demo_script.md
-知识产权声明
-本作品为原创，未使用任何第三方商业代码。Schema 设计文档与 Prompt 工程均为独立设计。
+
+## 🎬 Demo 视频
+
+[点击观看 B站 Demo 演示]([https://www.bilibili.com/video/你的BV号](https://www.bilibili.com/video/BV1c5Eb6wEV8/))
