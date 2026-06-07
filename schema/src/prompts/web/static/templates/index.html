@@ -4,224 +4,587 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI 小说转剧本工具</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            /* ColorSpace 高级炭灰银配色 */
+            --bg-deep: #0c0c10;
+            --bg-radial-1: rgba(200, 200, 220, 0.08);
+            --bg-radial-2: rgba(180, 180, 200, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(220, 220, 240, 0.12);
+            --text-primary: #f5f5f8;
+            --text-secondary: #b8b8c8;
+            --text-muted: #88889c;
+            --accent-main: #c2c2d8;
+            --accent-light: #d6d6ec;
+            --accent-glow: rgba(194, 194, 216, 0.25);
+            --success: #72c9a8;
+            --warning: #d4b888;
+            --error: #e27878;
+            --blur-lg: blur(22px);
+            --blur-sm: blur(12px);
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 25%, var(--bg-radial-1) 0%, transparent 55%),
+                radial-gradient(circle at 75% 75%, var(--bg-radial-2) 0%, transparent 55%);
+            z-index: -2;
+        }
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 24px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 20px;
+        }
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            text-shadow: 0 0 30px var(--accent-glow);
+        }
+        .page-header p {
+            font-size: 14px;
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .layout-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur-lg);
+            -webkit-backdrop-filter: var(--blur-lg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-main), transparent);
+            opacity: 0.7;
+        }
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 0 35px var(--accent-glow);
+            border-color: rgba(194, 194, 216, 0.25);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .card-header .icon {
+            font-size: 22px;
+            color: var(--accent-main);
+        }
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        textarea {
+            width: 100%;
+            height: 380px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-primary);
+            line-height: 1.7;
+            resize: vertical;
+            transition: var(--transition);
+            backdrop-filter: var(--blur-sm);
+        }
+        textarea::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-main);
+            box-shadow: 0 0 0 4px rgba(194, 194, 216, 0.12), 0 0 25px var(--accent-glow);
+            background: rgba(0,0,0,0.3);
+        }
+        #outputArea {
+            width: 100%;
+            height: 380px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            backdrop-filter: var(--blur-sm);
+            transition: var(--transition);
+        }
+        .btn-group {
+            margin-top: 28px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-main), var(--accent-light));
+            color: #0c0c10;
+            box-shadow: 0 6px 22px rgba(194, 194, 216, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.8s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(194, 194, 216, 0.35), 0 0 20px var(--accent-glow);
+        }
+        .btn-primary:hover::after {
+            left: 100%;
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            backdrop-filter: var(--blur-sm);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-primary);
+            border-color: var(--accent-main);
+            box-shadow: 0 0 18px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .meta-item {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            transition: var(--transition);
+            backdrop-filter: var(--blur-sm);
+        }
+        .meta-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,0.06);
+            border-color: var(--accent-main);
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+        .meta-num {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-main), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+        .meta-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .status-bar {
+            margin-top: 20px;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            display: none;
+            backdrop-filter: var(--blur-sm);
+        }
+        .status-bar.info {
+            display: block;
+            background: rgba(194,194,216,0.1);
+            border: 1px solid rgba(194,194,216,0.2);
+            color: var(--accent-main);
+        }
+        .status-bar.success {
+            display: block;
+            background: rgba(114,201,168,0.1);
+            border: 1px solid rgba(114,201,168,0.2);
+            color: var(--success);
+        }
+        .status-bar.error {
+            display: block;
+            background: rgba(226,120,120,0.1);
+            border: 1px solid rgba(226,120,120,0.2);
+            color: var(--error);
+        }
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent-main);
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(194,194,216,0.25); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(194,194,216,0.4); }
+        @media (max-width: 992px) {
+            .layout-grid { grid-template-columns: 1fr; gap: 24px; }
+            .meta-grid { grid-template-columns: repeat(2, 1fr); }
+            .page-header h1 { font-size: 36px; }
+        }
+        @media (max-width: 640px) {
+            .container { padding: 40px 16px; }
+            .glass-card { padding: 28px 24px; }
+            .meta-grid { grid-template-columns: 1fr; }
+            .btn-group { flex-direction: column; }
+            button { width: 100%; }
+            .page-header h1 { font-size: 28px; }
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🎬 AI 小说转剧本工具</h1>
-            <p>粘贴小说文本，自动生成结构化影视剧本（YAML 格式）</p>
-        </header>
-
-        <div class="main-grid">
-            <div class="panel">
-                <h2>📥 输入小说</h2>
-                <textarea id="novelInput" placeholder="在此粘贴小说文本（支持多章节，建议 3000 字以上效果最佳）..."></textarea>
-                <div class="btn-group">
-                    <button class="btn-primary" onclick="convert()">
-                        <span id="btnSpinner"></span>生成剧本
-                    </button>
-                    <button class="btn-secondary" onclick="loadExample()">加载示例</button>
-                    <button class="btn-secondary" onclick="clearAll()">清空</button>
-                </div>
-                <div id="statusBar" class="status-bar"></div>
+<div class="bg-gradient"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="container">
+    <header class="page-header">
+        <h1>AI 小说转剧本</h1>
+        <p>Intelligent Novel To Script Conversion</p>
+    </header>
+    <div class="layout-grid">
+        <div class="glass-card">
+            <div class="card-header">
+                <span class="icon">📥</span>
+                <h2>输入小说内容</h2>
             </div>
-
-            <div class="panel">
-                <h2>📤 输出剧本</h2>
-                <div class="meta-info" id="metaInfo" style="display:none;">
-                    <div class="meta-card">
-                        <div class="number" id="metaChars">0</div>
-                        <div class="label">总字数</div>
-                    </div>
-                    <div class="meta-card">
-                        <div class="number" id="metaChunks">0</div>
-                        <div class="label">处理块数</div>
-                    </div>
-                    <div class="meta-card">
-                        <div class="number" id="metaChapters">0</div>
-                        <div class="label">章节数</div>
-                    </div>
-                    <div class="meta-card">
-                        <div class="number" id="metaScenes">0</div>
-                        <div class="label">生成场景</div>
-                    </div>
-                </div>
-                <pre id="outputArea">等待生成...</pre>
-                <div class="btn-group">
-                    <button class="btn-secondary" onclick="copyYaml()">复制 YAML</button>
-                    <button class="btn-secondary" onclick="downloadYaml()">下载文件</button>
-                </div>
+            <textarea id="novelInput" placeholder="请粘贴小说文本，支持多章节内容..."></textarea>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="convert()">
+                    <span id="btnSpinner"></span>生成剧本
+                </button>
+                <button class="btn-secondary" onclick="loadExample()">示例文本</button>
+                <button class="btn-secondary" onclick="clearAll()">清空内容</button>
+            </div>
+            <div id="statusBar" class="status-bar"></div>
+        </div>
+        <div class="glass-card">
+            <div class="card-header">
+                <span class="icon">📤</span>
+                <h2>生成剧本结果</h2>
+            </div>
+            <div class="meta-grid" id="metaInfo" style="display:none;">
+                <div class="meta-item"><div class="meta-num" id="metaChars">0</div><div class="meta-label">总字数</div></div>
+                <div class="meta-item"><div class="meta-num" id="metaChunks">0</div><div class="meta-label">处理块数</div></div>
+                <div class="meta-item"><div class="meta-num" id="metaChapters">0</div><div class="meta-label">章节数</div></div>
+                <div class="meta-item"><div class="meta-num" id="metaScenes">0</div><div class="meta-label">场景数</div></div>
+            </div>
+            <pre id="outputArea">等待生成...</pre>
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="copyYaml()">复制内容</button>
+                <button class="btn-secondary" onclick="downloadYaml()">下载文件</button>
             </div>
         </div>
     </div>
+</div>
+<script>
+// 业务变量声明移到最前面，解决暂时性死区问题
+let currentScript = null;
+let currentYaml = '';
 
-    <script>
-        let currentScript = null;
-        let currentYaml = '';
+// 粒子背景 - 淡紫微光粒子，带连线效果
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
 
-        function showStatus(msg, type) {
-            const bar = document.getElementById('statusBar');
-            bar.textContent = msg;
-            bar.className = 'status-bar ' + type;
+const particles = [];
+const particleCount = 40;
+
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.2 + 0.05;
+    }
+
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x > canvas.width) this.x = 0;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0;
+        if (this.y < 0) this.y = canvas.height;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(194, 194, 216, ${this.opacity})`;
+        ctx.fill();
+    }
+}
+
+function init() {
+    for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    
+    // 粒子连线
+    particles.forEach((a, i) => {
+        particles.slice(i + 1).forEach(b => {
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < 150) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(194, 194, 216, ${0.1 * (1 - distance / 150)})`;
+                ctx.lineWidth = 0.5;
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+            }
+        });
+    });
+    
+    requestAnimationFrame(animate);
+}
+
+init();
+animate();
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+// ===================== 原有功能代码 =====================
+function showStatus(msg, type) {
+    const bar = document.getElementById('statusBar');
+    bar.textContent = msg;
+    bar.className = 'status-bar ' + type;
+}
+
+function setLoading(loading) {
+    const spinner = document.getElementById('btnSpinner');
+    const btn = spinner.parentElement;
+    if (loading) {
+        spinner.className = 'loading';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+    } else {
+        spinner.className = '';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+}
+
+async function convert() {
+    const text = document.getElementById('novelInput').value.trim();
+    if (!text) {
+        showStatus('请输入小说文本', 'error');
+        return;
+    }
+    if (text.length < 100) {
+        showStatus('文本太短，至少 100 字', 'error');
+        return;
+    }
+
+    setLoading(true);
+    showStatus('正在生成剧本，请稍候...', 'info');
+    document.getElementById('outputArea').textContent = '处理中...';
+
+    try {
+        const res = await fetch('/api/convert', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({novel: text})
+        });
+
+        const data = await res.json();
+
+        if (!data.success) {
+            throw new Error(data.error || '生成失败');
         }
 
-        function setLoading(loading) {
-            const spinner = document.getElementById('btnSpinner');
-            const btn = spinner.parentElement;
-            if (loading) {
-                spinner.className = 'loading';
-                btn.disabled = true;
-                btn.style.opacity = '0.7';
-            } else {
-                spinner.className = '';
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            }
-        }
+        currentScript = data.script;
+        currentYaml = data.yaml;
 
-        async function convert() {
-            const text = document.getElementById('novelInput').value.trim();
-            if (!text) {
-                showStatus('请输入小说文本', 'error');
-                return;
-            }
-            if (text.length < 100) {
-                showStatus('文本太短，至少 100 字', 'error');
-                return;
-            }
+        document.getElementById('metaInfo').style.display = 'grid';
+        document.getElementById('metaChars').textContent = data.meta.total_chars.toLocaleString();
+        document.getElementById('metaChunks').textContent = data.meta.total_chunks;
+        document.getElementById('metaChapters').textContent = data.meta.chapters;
+        document.getElementById('metaScenes').textContent = data.meta.scenes;
 
-            setLoading(true);
-            showStatus('正在解析小说结构并调用 AI 生成剧本，请稍候...', 'info');
-            document.getElementById('outputArea').textContent = '处理中...';
+        document.getElementById('outputArea').textContent = data.yaml;
 
-            try {
-                const res = await fetch('/api/convert', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({novel: text})
-                });
+        const validMsg = data.valid ? '✅ 校验通过' : `⚠️ 校验警告: ${data.errors.join('; ')}`;
+        showStatus(`生成成功！${validMsg}`, data.valid ? 'success' : 'info');
 
-                const data = await res.json();
+    } catch (e) {
+        showStatus('错误: ' + e.message, 'error');
+        document.getElementById('outputArea').textContent = '生成失败，请查看错误信息';
+    } finally {
+        setLoading(false);
+    }
+}
 
-                if (!data.success) {
-                    throw new Error(data.error || '生成失败');
-                }
-
-                currentScript = data.script;
-                currentYaml = data.yaml;
-
-                // 更新元数据
-                document.getElementById('metaInfo').style.display = 'grid';
-                document.getElementById('metaChars').textContent = data.meta.total_chars.toLocaleString();
-                document.getElementById('metaChunks').textContent = data.meta.total_chunks;
-                document.getElementById('metaChapters').textContent = data.meta.chapters;
-                document.getElementById('metaScenes').textContent = data.meta.scenes;
-
-                // 显示输出
-                document.getElementById('outputArea').textContent = data.yaml;
-
-                const validMsg = data.valid ? '✅ Schema 校验通过' : `⚠️ 校验警告: ${data.errors.join('; ')}`;
-                showStatus(`生成成功！${validMsg}`, data.valid ? 'success' : 'info');
-
-            } catch (e) {
-                showStatus('错误: ' + e.message, 'error');
-                document.getElementById('outputArea').textContent = '生成失败，请查看错误信息';
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        function loadExample() {
-            const example = `第一章 雨夜访客
+function loadExample() {
+    const example = `第一章 雨夜访客
 
 雨下了一整夜。
-
 林默站在窗前，看着玻璃上蜿蜒的水痕。三天前，他收到那封信，信纸上只有一行字："你父亲的死，不是意外。"
 
 门铃响了。
-
 他深吸一口气，走向玄关。透过猫眼，外面站着一个穿黑色雨衣的女人，帽檐压得很低，看不清面容。
 
 "谁？"林默问。
-
 "我是你父亲的学生，"女人的声音沙哑，带着疲惫，"我叫苏瑾。有些事，我必须当面告诉你。"
 
 林默犹豫了三秒，打开了门。雨水随着冷风灌进来，苏瑾踏入客厅，雨衣上的水珠滴落在地板上。
 
 "你父亲发现了一些不该发现的东西，"苏瑾摘下帽子，露出一张苍白的脸，眼神却异常锐利，"有人在掩盖真相，而他们已经盯上你了。"
 
-林默的心跳加速。他想起父亲临终前紧握着他的手，嘴唇翕动，似乎想说什么，却最终没能发出声音。
+林默的心跳加速。他想起父亲临终前紧握着他的手，嘴唇翕动，似乎想说什么，却最终没能发出声音。`;
+    document.getElementById('novelInput').value = example;
+    showStatus('已加载示例文本，点击生成剧本查看效果', 'info');
+}
 
-"什么东西？"他尽量让自己的声音保持平静。
+function clearAll() {
+    document.getElementById('novelInput').value = '';
+    document.getElementById('outputArea').textContent = '等待生成...';
+    document.getElementById('metaInfo').style.display = 'none';
+    document.getElementById('statusBar').className = 'status-bar';
+    currentScript = null;
+    currentYaml = '';
+}
 
-苏瑾从雨衣内袋取出一张照片，推到茶几上。照片里，父亲站在一座废弃工厂前，身后有一个模糊的人影，那人影手里似乎拿着什么。
+function copyYaml() {
+    if (!currentYaml) {
+        showStatus('没有可复制的内容', 'error');
+        return;
+    }
+    navigator.clipboard.writeText(currentYaml).then(() => {
+        showStatus('已复制到剪贴板', 'success');
+    });
+}
 
-"这是三天前拍的，"苏瑾说，"而你父亲已经去世三个月了。"
-
-林默盯着照片，后背一阵发凉。窗外的雷声滚过，照亮了苏瑾半边脸，她的表情隐藏在阴影里，看不出是担忧还是别的什么。
-
-"为什么找我？"他问。
-
-"因为你父亲留下了一个地址，"苏瑾站起身，走向窗边，"只有你能打开那里的门。"
-
-第二章 旧仓库
-
-凌晨两点，他们驱车来到城郊。
-
-旧仓库的铁门锈得发红，门上的锁已经坏了。苏瑾用手电筒照了照里面，光束扫过堆积的纸箱和废弃机床。
-
-"就在地下二层，"她低声说，"跟紧我。"
-
-林默跟在后面，脚下的金属楼梯发出刺耳的吱嘎声。空气里弥漫着霉味和机油味。他不禁怀疑，这个女人到底知道多少，又有多少是谎言。
-
-地下二层的尽头有一扇绿色的铁门。苏瑾从口袋里掏出一把铜钥匙，钥匙上刻着奇怪的符号。
-
-"你父亲说这扇门后面，藏着一切的答案。"
-
-她把钥匙插入锁孔，转动。咔哒一声，门开了。`;
-            document.getElementById('novelInput').value = example;
-            showStatus('已加载示例小说（2章，含对话/心理/环境描写），点击"生成剧本"查看效果', 'info');
-        }
-
-        function clearAll() {
-            document.getElementById('novelInput').value = '';
-            document.getElementById('outputArea').textContent = '等待生成...';
-            document.getElementById('metaInfo').style.display = 'none';
-            document.getElementById('statusBar').className = 'status-bar';
-            currentScript = null;
-            currentYaml = '';
-        }
-
-        function copyYaml() {
-            if (!currentYaml) {
-                showStatus('没有可复制的 YAML 内容', 'error');
-                return;
-            }
-            navigator.clipboard.writeText(currentYaml).then(() => {
-                showStatus('已复制到剪贴板', 'success');
-            });
-        }
-
-        async function downloadYaml() {
-            if (!currentScript) {
-                showStatus('没有可下载的内容', 'error');
-                return;
-            }
-            const res = await fetch('/api/download', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({script: currentScript})
-            });
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${currentScript.title || 'script'}.yaml`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            showStatus('下载已开始', 'success');
-        }
-    </script>
+async function downloadYaml() {
+    if (!currentScript) {
+        showStatus('没有可下载的内容', 'error');
+        return;
+    }
+    const res = await fetch('/api/download', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({script: currentScript})
+    });
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentScript.title || 'script'}.yaml`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+    showStatus('下载已开始', 'success');
+}
+</script>
 </body>
 </html>
