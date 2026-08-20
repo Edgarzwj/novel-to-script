@@ -61,6 +61,4 @@ novel-to-script/
 ├── requirements.txt
 └── demo_script.md
 
-## 🎬 Demo 视频
 
-[点击观看 B站 Demo 演示]([https://www.bilibili.com/video/你的BV号](https://www.bilibili.com/video/BV1c5Eb6wEV8/))
