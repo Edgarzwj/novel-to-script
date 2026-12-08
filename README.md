@@ -1,3 +1,5 @@
+<p align="right"><strong>中文</strong> | <a href="./README_EN.md">English</a></p>
+
 # AI 小说转剧本工具
 
 基于大语言模型的小说自动改编工具，支持将多章节小说文本转换为结构化影视剧本（YAML 格式），降低小说作者的剧本改编门槛。
@@ -14,9 +16,13 @@
 
 ```bash
 # 1. 克隆仓库
-git clone &lt;your-repo-url&gt;
+git clone https://github.com/Edgarzwj/novel-to-script.git
 cd novel-to-script
+```
 
+先看[剧本 Schema](schema/script_schema.yaml)和[演示说明](demo_script.md)。下面按原设计中的顶层 `web/app.py` 说明服务配置；当前仓库根目录的文件布局与设计示意不同。
+
+```bash
 # 2. 安装依赖
 pip install -r requirements.txt
 
@@ -28,14 +34,19 @@ python web/app.py
 
 # 5. 浏览器打开 http://localhost:5000
 
-技术栈
+```
+
+## 技术栈
+
 Python 3.10+
 Flask
 OpenAI SDK
 PyYAML + JSONSchema
 原生 HTML/JS
-项目结构
-plain
+
+## 项目结构（设计示意）
+
+```text
 novel-to-script/
 ├── README.md
 ├── schema/
@@ -60,5 +71,4 @@ novel-to-script/
 │   └── output_script.yaml
 ├── requirements.txt
 └── demo_script.md
-
-
+```
